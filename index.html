@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Calendario Contenuti 30 giorni — Digital Creator Lab</title>
+<style>
+  :root{
+    --bg:#0a0a09; --panel:#141311; --panel2:#1b1915; --line:#322b1c;
+    --gold:#d4af37; --gold2:#f2d57e; --ink:#f5efe0; --muted:#b8ae97;
+    --ok:#7fc97f; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:radial-gradient(900px 420px at 50% -120px, #2a2210 0%, var(--bg) 60%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:20px 16px 48px}
+  header{text-align:center;padding:14px 0 6px}
+  .brand{letter-spacing:.22em;font-size:.78rem;font-weight:700;color:var(--gold);text-transform:uppercase}
+  h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.9rem,6vw,3rem);line-height:1.12;margin:.35em 0 .25em;color:var(--gold2)}
+  .sub{color:var(--muted);max-width:620px;margin:0 auto;line-height:1.55;font-size:1rem}
+  .langrow{display:flex;justify-content:center;gap:8px;margin:18px 0 4px}
+  .langrow button{min-height:40px;padding:8px 20px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-weight:700;cursor:pointer;font-size:.95rem}
+  .langrow button[aria-pressed="true"]{background:var(--gold);color:#171204;border-color:var(--gold)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:16px}
+  .grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:720px){.grid{grid-template-columns:1fr 1fr}.grid .wide{grid-column:1/-1}}
+  label{display:block;font-weight:700;font-size:.92rem;margin-bottom:6px;color:var(--gold2)}
+  select,input[type="text"],input[type="date"]{
+    width:100%;min-height:48px;padding:10px 12px;border-radius:10px;border:2px solid var(--gold);
+    background:#ffffff;color:#000000;font-size:1rem;font-family:inherit;
+  }
+  select option{background:#ffffff;color:#000000}
+  .hint{color:var(--muted);font-size:.85rem;margin-top:6px;line-height:1.45}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  button{font-family:inherit}
+  .btn{min-height:48px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-weight:700;font-size:.98rem;cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#171204;border-color:var(--gold);flex:1 1 220px;font-size:1.05rem}
+  .btn:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:22px}
+  .toolbar .btn{min-height:44px;padding:8px 14px;font-size:.92rem}
+  .progress{flex:1 1 200px;min-width:180px}
+  .progress .bar{height:10px;background:#26221a;border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+  .progress .fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .3s}
+  .progress .txt{font-size:.88rem;color:var(--muted);margin-top:5px}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .filters button{min-height:40px;padding:7px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font-weight:700;cursor:pointer}
+  .filters button[aria-pressed="true"]{background:var(--gold);color:#171204;border-color:var(--gold)}
+  .summary{color:var(--muted);margin:16px 2px 0;line-height:1.5}
+  .summary strong{color:var(--gold2)}
+  h2.week{font-family:Georgia,serif;color:var(--gold2);font-size:1.35rem;margin:30px 0 12px;border-bottom:1px solid var(--line);padding-bottom:8px}
+  .cards{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:720px){.cards{grid-template-columns:1fr 1fr}}
+  @media(min-width:1024px){.cards{grid-template-columns:1fr 1fr 1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:10px}
+  .card.rest{opacity:.72;border-style:dashed}
+  .card.done{border-color:#3d5a3d}
+  .card.done .idea{text-decoration:line-through;text-decoration-color:var(--ok)}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .day{font-weight:800;color:var(--gold);font-size:.95rem}
+  .date{color:var(--muted);font-size:.85rem;text-transform:capitalize}
+  .chip{flex:none;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#171204;background:var(--gold);border-radius:999px;padding:4px 10px}
+  .chip.restchip{background:#3a352a;color:var(--muted)}
+  .idea{font-size:1.12rem;font-weight:800;line-height:1.35;margin:0}
+  .hook{margin:0;color:var(--gold2);font-style:italic;line-height:1.5;border-left:3px solid var(--gold);padding-left:10px}
+  .meta{margin:0;display:grid;gap:6px;font-size:.92rem;line-height:1.45}
+  .meta div{display:grid;grid-template-columns:86px 1fr;gap:8px}
+  .meta dt{color:var(--muted);font-weight:700}
+  .meta dd{margin:0}
+  .cardbtns{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}
+  .cardbtns button{min-height:42px;padding:8px 13px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-weight:700;cursor:pointer;font-size:.9rem}
+  .cardbtns .donebtn{border-color:#3d5a3d}
+  .card.done .donebtn{background:#24401f;color:#cdeccd;border-color:#4c7a45}
+  .empty{color:var(--muted);text-align:center;padding:36px 10px;line-height:1.6}
+  footer{margin-top:40px;text-align:center;color:var(--muted);font-size:.88rem;line-height:1.6}
+  footer .tag{color:var(--gold);font-weight:700;letter-spacing:.08em}
+  .toast{
+    position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:var(--gold);color:#171204;font-weight:800;padding:12px 20px;border-radius:999px;
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;max-width:92vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media print{
+    body{background:#fff;color:#000;padding:0}
+    .panel,.toolbar,.filters,.langrow,.cardbtns,.toast{display:none !important}
+    h1{color:#000}.sub,.summary,.date,.meta dt{color:#333}
+    .brand{color:#000}
+    .card{background:#fff;border:1px solid #999;break-inside:avoid}
+    .cards{grid-template-columns:1fr 1fr}
+    .hook{color:#000;border-left-color:#000}
+    .day,h2.week{color:#000}
+    .chip{background:#eee;color:#000;border:1px solid #999}
+    footer{color:#333}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">Digital Creator Lab</div>
+    <h1 id="t-title">Calendario Contenuti 30 giorni</h1>
+    <p class="sub" id="t-sub">Scegli nicchia, piattaforma e obiettivo: ottieni 30 giorni di idee con hook, formato e call to action, pronti da copiare o scaricare.</p>
+    <div class="langrow" role="group" aria-label="Language / Lingua">
+      <button type="button" id="lang-it" aria-pressed="true">Italiano</button>
+      <button type="button" id="lang-en" aria-pressed="false">English</button>
+    </div>
+  </header>
+
+  <section class="panel" aria-label="Impostazioni">
+    <div class="grid">
+      <div>
+        <label for="niche" id="t-niche">Nicchia</label>
+        <select id="niche"></select>
+      </div>
+      <div id="custom-wrap" hidden>
+        <label for="custom" id="t-custom">La tua nicchia</label>
+        <input type="text" id="custom" maxlength="60" placeholder="Es. cucina vegana per principianti" />
+      </div>
+      <div>
+        <label for="platform" id="t-platform">Piattaforma</label>
+        <select id="platform"></select>
+      </div>
+      <div>
+        <label for="objective" id="t-objective">Obiettivo principale</label>
+        <select id="objective"></select>
+      </div>
+      <div>
+        <label for="frequency" id="t-frequency">Frequenza di pubblicazione</label>
+        <select id="frequency"></select>
+        <div class="hint" id="t-freq-hint"></div>
+      </div>
+      <div>
+        <label for="start" id="t-start">Data di inizio</label>
+        <input type="date" id="start" />
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn primary" id="generate">Genera il calendario</button>
+      <button type="button" class="btn" id="variant">Altra variante</button>
+    </div>
+    <div class="hint" id="t-save-hint">Preferenze, calendario e segni “fatto” restano salvati in questo browser, su questo dispositivo.</div>
+  </section>
+
+  <div class="toolbar">
+    <div class="progress">
+      <div class="bar"><div class="fill" id="prog-fill"></div></div>
+      <div class="txt" id="prog-txt"></div>
+    </div>
+    <button type="button" class="btn" id="copy-all">Copia tutto</button>
+    <button type="button" class="btn" id="dl-txt">Scarica .txt</button>
+    <button type="button" class="btn" id="dl-csv">Scarica .csv</button>
+    <button type="button" class="btn" id="print">Stampa</button>
+  </div>
+
+  <div class="filters" role="group" id="filters">
+    <button type="button" data-f="all" aria-pressed="true" id="f-all">Tutti</button>
+    <button type="button" data-f="todo" aria-pressed="false" id="f-todo">Da fare</button>
+    <button type="button" data-f="done" aria-pressed="false" id="f-done">Fatti</button>
+  </div>
+
+  <p class="summary" id="summary"></p>
+  <main id="calendar"></main>
+
+  <footer>
+    <div class="tag">Digital Creator Lab — Discover. Create. Sell.</div>
+    <div id="t-disclaimer">Le idee sono un punto di partenza da adattare alla tua voce: nessun calendario può garantire visualizzazioni, follower o guadagni.</div>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ---------- Dati ---------- */
+var NICHES = [
+  {id:"digital", it:"Prodotti digitali e creator", en:"Digital products & creators", topics:[
+    ["creare il primo prodotto digitale","the first digital product to create"],
+    ["come scegliere un’idea che la gente cerca davvero","how to pick an idea people actually search for"],
+    ["creare una pagina di vendita che spiega senza confondere","a sales page that explains without confusing"],
+    ["prezzi e offerte senza svendere il tuo lavoro","pricing and offers without undervaluing your work"],
+    ["contenuti gratuiti che portano al prodotto a pagamento","free content that leads to the paid product"],
+    ["scegliere gli strumenti gratuiti giusti","the free tools I use every day"],
+    ["come raccogliere le prime recensioni oneste","how to collect your first honest reviews"],
+    ["organizzare le idee in un piano settimanale semplice","turning ideas into a simple weekly plan"]]},
+  {id:"mixology", it:"Mixology e bar", en:"Mixology & bar", topics:[
+    ["un classico IBA spiegato in modo semplice","an IBA classic explained simply"],
+    ["padroneggiare le tecniche di base dietro al bancone","the basic techniques behind the bar"],
+    ["un cocktail analcolico che non sembra una punizione","a non-alcoholic cocktail that does not feel like a punishment"],
+    ["come bilanciare dolce, acido e amaro","how to balance sweet, sour and bitter"],
+    ["evitare gli errori che rovinano un drink semplice","the mistakes that ruin a simple drink"],
+    ["preparare la mise en place prima del servizio","mise en place before service"],
+    ["un drink stagionale con ingredienti facili","a seasonal drink with easy ingredients"],
+    ["come raccontare un cocktail al cliente","how to present a cocktail to a guest"]]},
+  {id:"food", it:"Cucina e ricette", en:"Food & recipes", topics:[
+    ["una ricetta veloce con pochi ingredienti","a quick recipe with few ingredients"],
+    ["come salvare gli avanzi senza buttarli","how to save leftovers instead of wasting them"],
+    ["usare la tecnica che migliora quasi ogni piatto","the technique that improves almost any dish"],
+    ["una spesa intelligente per la settimana","a smart weekly grocery shop"],
+    ["raccontare bene il piatto della tradizione","a traditional dish told well"],
+    ["errori comuni in cucina e come evitarli","common kitchen mistakes and how to avoid them"],
+    ["una colazione semplice ma curata","a simple but well-made breakfast"],
+    ["come impiattare senza essere chef","how to plate food without being a chef"]]},
+  {id:"fitness", it:"Fitness e benessere", en:"Fitness & wellness", topics:[
+    ["una routine breve da fare a casa","a short routine you can do at home"],
+    ["come iniziare senza strafare la prima settimana","how to start without overdoing week one"],
+    ["mobilità e postura per chi sta seduto tutto il giorno","mobility and posture for desk workers"],
+    ["costruire abitudini piccole che reggono nel tempo","small habits that actually last"],
+    ["come leggere i segnali di stanchezza","how to read signs of fatigue"],
+    ["un allenamento con il solo peso corporeo","a bodyweight-only workout"],
+    ["sonno e recupero, la parte dimenticata","sleep and recovery, the forgotten part"],
+    ["come restare costante quando cala la motivazione","staying consistent when motivation drops"]]},
+  {id:"beauty", it:"Beauty e cura di sé", en:"Beauty & self-care", topics:[
+    ["una routine semplice per la pelle","a simple skincare routine"],
+    ["come scegliere i prodotti senza sprecare soldi","choosing products without wasting money"],
+    ["fare un trucco quotidiano in pochi minuti","an everyday makeup look in minutes"],
+    ["errori comuni che irritano la pelle","common mistakes that irritate skin"],
+    ["cura dei capelli con gesti semplici","hair care with simple habits"],
+    ["come leggere un’etichetta cosmetica","how to read a cosmetics label"],
+    ["una routine serale rilassante","a relaxing evening routine"],
+    ["prodotti finiti: cosa ricomprerei e cosa no","empties: what I would and would not rebuy"]]},
+  {id:"business", it:"Business e lavoro", en:"Business & work", topics:[
+    ["come presentare la tua offerta in 30 secondi","presenting your offer in 30 seconds"],
+    ["trovare il primo cliente senza budget pubblicitario","your first client with no ad budget"],
+    ["organizzare la settimana in un’ora","planning your week in one hour"],
+    ["errori che fanno perdere tempo ogni giorno","mistakes that waste time every day"],
+    ["come rispondere a un cliente difficile","replying to a difficult client"],
+    ["prezzi chiari senza imbarazzo","clear pricing without awkwardness"],
+    ["fare le domande giuste prima di accettare un lavoro","questions to ask before taking a job"],
+    ["costruire fiducia con contenuti utili","building trust with useful content"]]},
+  {id:"faith", it:"Fede e motivazione", en:"Faith & motivation", topics:[
+    ["una parola di speranza per chi è stanco","a word of hope for the weary"],
+    ["ricominciare dopo una caduta","starting again after a fall"],
+    ["coltivare la gratitudine nelle piccole cose","gratitude in small things"],
+    ["perdonare per ritrovare pace","forgiving to find peace again"],
+    ["coltivare la pazienza nei tempi difficili","patience in hard times"],
+    ["una preghiera semplice per la sera","a simple evening prayer"],
+    ["fiducia quando non vedi la strada","trust when you cannot see the road"],
+    ["riconoscere il valore di chi si sente ultimo","the worth of those who feel last"]]},
+  {id:"diy", it:"Fai da te e artigianato", en:"DIY & handmade", topics:[
+    ["un progetto semplice con materiali di recupero","a simple project from recycled materials"],
+    ["scegliere gli strumenti base per iniziare","the basic tools to get started"],
+    ["come rifinire un lavoro fatto a mano","how to finish a handmade piece"],
+    ["errori da principiante e come rimediare","beginner mistakes and how to fix them"],
+    ["un’idea regalo fatta a mano","a handmade gift idea"],
+    ["dietro le quinte del mio banco di lavoro","behind the scenes at my workbench"],
+    ["come fotografare le tue creazioni","how to photograph your creations"],
+    ["trasformare un oggetto comune in qualcosa di unico","turning an ordinary object into something unique"]]},
+  {id:"travel", it:"Viaggi e luoghi", en:"Travel & places", topics:[
+    ["un luogo da vedere senza folla","a place to see without the crowds"],
+    ["come organizzare un weekend con poco budget","planning a weekend on a small budget"],
+    ["cosa mettere in valigia senza esagerare","packing without overdoing it"],
+    ["un angolo nascosto della mia città","a hidden corner of my city"],
+    ["errori da evitare in viaggio","travel mistakes to avoid"],
+    ["un itinerario di un giorno, passo dopo passo","a one-day itinerary, step by step"],
+    ["dove mangiare bene senza spendere troppo","where to eat well without overspending"],
+    ["viaggiare lento: il piacere dei dettagli","slow travel: the joy of details"]]},
+  {id:"education", it:"Formazione e tutorial", en:"Education & tutorials", topics:[
+    ["un concetto difficile spiegato con un esempio","a hard concept explained with an example"],
+    ["come studiare in sessioni brevi ed efficaci","studying in short, effective sessions"],
+    ["evitare gli errori più comuni di chi inizia","the most common beginner mistakes"],
+    ["una checklist per non dimenticare nulla","a checklist so you forget nothing"],
+    ["come prendere appunti che restano utili","taking notes that stay useful"],
+    ["una domanda frequente, risposta chiara","a frequent question, answered clearly"],
+    ["seguire un metodo passo dopo passo, un gradino alla volta","the step-by-step method I recommend"],
+    ["come verificare se hai capito davvero","checking whether you really understood"]]},
+  {id:"custom", it:"Altra nicchia (scrivi la tua)", en:"Other niche (write your own)", topics:null}
+];
+
+var PLATFORMS = [
+  {id:"facebook", it:"Facebook — Reel e Post", en:"Facebook — Reels & Posts", formats:{
+    it:["Reel verticale 30–45 secondi","Post con foto e testo breve","Carosello di immagini con consigli","Video parlato faccia a camera","Post domanda per i commenti"],
+    en:["Vertical Reel, 30–45 seconds","Photo post with a short text","Image carousel with tips","Talking-head video","Question post to spark comments"]}},
+  {id:"tiktok", it:"TikTok", en:"TikTok", formats:{
+    it:["Video parlato 30–60 secondi","Tutorial rapido con testo a schermo","POV / scena recitata breve","Risposta video a un commento","Prima / dopo in 15 secondi"],
+    en:["Talking video, 30–60 seconds","Quick tutorial with on-screen text","Short POV / acted scene","Video reply to a comment","Before / after in 15 seconds"]}},
+  {id:"shorts", it:"YouTube Shorts", en:"YouTube Shorts", formats:{
+    it:["Short verticale 30–50 secondi","Tutorial in 3 passaggi","Hook forte + esempio pratico","Errore comune mostrato dal vivo","Mini storia con finale a sorpresa"],
+    en:["Vertical Short, 30–50 seconds","3-step tutorial","Strong hook + practical example","Common mistake shown live","Mini story with a twist ending"]}},
+  {id:"instagram", it:"Instagram", en:"Instagram", formats:{
+    it:["Reel verticale 30–45 secondi","Carosello da salvare","Storia con sondaggio","Post foto con didascalia utile","Reel dietro le quinte"],
+    en:["Vertical Reel, 30–45 seconds","Save-worthy carousel","Story with a poll","Photo post with a useful caption","Behind-the-scenes Reel"]}},
+  {id:"linkedin", it:"LinkedIn", en:"LinkedIn", formats:{
+    it:["Post di testo con esperienza personale","Carosello / documento con consigli","Video breve professionale","Post con domanda alla rete","Mini caso studio con lezione imparata"],
+    en:["Text post with a personal experience","Carousel / document with tips","Short professional video","Post with a question for your network","Mini case study with a lesson learned"]}}
+];
+
+var OBJECTIVES = [
+  {id:"growth", it:"Crescita e nuovi follower", en:"Growth & new followers", cta:{
+    it:["Segui la pagina per il prossimo contenuto della serie.","Salva il post e seguimi: domani arriva la parte due.","Condividilo con chi ne ha bisogno e resta con noi."],
+    en:["Follow the page for the next post in this series.","Save this and follow along: part two lands tomorrow.","Share it with someone who needs it, and stick around."]}},
+  {id:"engagement", it:"Commenti e conversazione", en:"Comments & conversation", cta:{
+    it:["Dimmi nei commenti: a te è mai successo?","Scrivi la tua esperienza nei commenti, leggo tutto.","Vota nei commenti: A o B?"],
+    en:["Tell me in the comments: has this happened to you?","Share your experience in the comments, I read them all.","Vote in the comments: A or B?"]}},
+  {id:"sales", it:"Vendite e contatti", en:"Sales & leads", cta:{
+    it:["Trovi tutti i dettagli nel link in bio / nel primo commento.","Scrivimi in privato la parola INFO e ti spiego come funziona.","Dai un’occhiata alla pagina: trovi l’offerta completa."],
+    en:["Full details are in the link in bio / first comment.","Message me the word INFO and I will explain how it works.","Take a look at the page for the full offer."]}},
+  {id:"trust", it:"Autorità e fiducia", en:"Authority & trust", cta:{
+    it:["Salva questo contenuto: ti servirà quando ne avrai bisogno.","Se ti è stato utile, condividilo con un collega.","Seguimi per altri consigli pratici, senza fumo."],
+    en:["Save this: you will want it when you need it.","If it helped, share it with a colleague.","Follow for more practical advice, no fluff."]}},
+  {id:"traffic", it:"Traffico al link / sito", en:"Traffic to your link / site", cta:{
+    it:["Il link completo è in bio: aprilo e dimmi cosa ne pensi.","Trovi la guida intera nel link nel primo commento.","Clicca il link in bio per la versione completa."],
+    en:["The full link is in bio: open it and tell me what you think.","The complete guide is linked in the first comment.","Tap the link in bio for the full version."]}}
+];
+
+var FREQUENCIES = [
+  {id:"daily", it:"Ogni giorno (30 contenuti)", en:"Every day (30 posts)"},
+  {id:"five", it:"5 volte a settimana (lun–ven)", en:"5 times a week (Mon–Fri)"},
+  {id:"three", it:"3 volte a settimana (lun, mer, ven)", en:"3 times a week (Mon, Wed, Fri)"},
+  {id:"weekend", it:"Solo nel weekend (sab–dom)", en:"Weekends only (Sat–Sun)"}
+];
+
+/* Pilastri di contenuto: nome, idea e hook per lingua. {t}=tema, {n}=nicchia */
+var PILLARS = [
+ {it:{n:"Educativo",i:"Spiega {t} in modo semplice, un passaggio alla volta",h:"Se nessuno te lo ha mai spiegato così, guarda fino alla fine."},
+  en:{n:"Educational",i:"Explain {t} simply, one step at a time",h:"If nobody ever explained it like this, watch to the end."}},
+ {it:{n:"Errore comune",i:"L’errore più comune su {t} (e come evitarlo)",h:"Stai facendo anche tu questo errore? Quasi tutti lo fanno."},
+  en:{n:"Common mistake",i:"The most common mistake with {t} (and how to avoid it)",h:"Are you making this mistake too? Almost everyone does."}},
+ {it:{n:"Dietro le quinte",i:"Dietro le quinte: come lavoro davvero su {t}",h:"Questo di solito non lo mostro, ma oggi sì."},
+  en:{n:"Behind the scenes",i:"Behind the scenes: how I really work on {t}",h:"I do not usually show this, but today I will."}},
+ {it:{n:"Storia personale",i:"La mia esperienza con {t}: cosa ho imparato",h:"All’inizio ho sbagliato tutto. Ecco cosa è cambiato."},
+  en:{n:"Personal story",i:"My experience with {t}: what I learned",h:"At first I got everything wrong. Here is what changed."}},
+ {it:{n:"Domanda alla community",i:"Domanda aperta su {t}: voglio sentire la tua opinione",h:"Ho bisogno del tuo parere su una cosa."},
+  en:{n:"Community question",i:"An open question about {t}: I want your take",h:"I need your opinion on something."}},
+ {it:{n:"Tutorial rapido",i:"Tutorial rapido: {t} in 3 passaggi",h:"Tre passaggi, meno di un minuto. Salvalo."},
+  en:{n:"Quick tutorial",i:"Quick tutorial: {t} in 3 steps",h:"Three steps, under a minute. Save it."}},
+ {it:{n:"Mito da sfatare",i:"Mito o realtà? La verità su {t}",h:"Quello che hai sempre sentito su questo tema non è esatto."},
+  en:{n:"Myth-busting",i:"Myth or reality? The truth about {t}",h:"What you have always heard about this is not quite right."}},
+ {it:{n:"Checklist",i:"Checklist pratica: {t} senza dimenticare nulla",h:"Prima di iniziare, controlla questi punti."},
+  en:{n:"Checklist",i:"Practical checklist: {t} without forgetting anything",h:"Before you start, check these points."}},
+ {it:{n:"Strumenti",i:"Gli strumenti che uso per {t} (e perché)",h:"Non ti serve tutto: ti servono le cose giuste."},
+  en:{n:"Tools",i:"The tools I use for {t} (and why)",h:"You do not need everything: you need the right things."}},
+ {it:{n:"Prima e dopo",i:"Prima e dopo — {t}",h:"Guarda la differenza tra il prima e il dopo."},
+  en:{n:"Before & after",i:"Before and after — {t}",h:"Look at the difference between before and after."}},
+ {it:{n:"Consigli rapidi",i:"3 consigli rapidi su {t} che avrei voluto sapere prima",h:"Tre consigli che mi avrebbero risparmiato mesi."},
+  en:{n:"Quick tips",i:"3 quick tips on {t} I wish I had known sooner",h:"Three tips that would have saved me months."}},
+ {it:{n:"Sfida",i:"Sfida di 7 giorni su {t}: giorno uno, si parte",h:"Sette giorni, una piccola azione al giorno. Ci stai?"},
+  en:{n:"Challenge",i:"7-day challenge on {t}: day one, let’s go",h:"Seven days, one small action a day. Are you in?"}},
+ {it:{n:"Risposta a un dubbio",i:"Rispondo al dubbio più frequente su {t}",h:"Me lo chiedete spesso, quindi ecco la risposta chiara."},
+  en:{n:"Answering a doubt",i:"Answering the most frequent doubt about {t}",h:"You ask me this a lot, so here is the clear answer."}},
+ {it:{n:"Confronto",i:"Confronto onesto: due modi di affrontare {t}",h:"Quale dei due funziona meglio? Dipende da questo."},
+  en:{n:"Comparison",i:"An honest comparison: two ways to approach {t}",h:"Which one works better? It depends on this."}},
+ {it:{n:"Recap e valore",i:"Riepilogo utile: tutto quello che conta su {t}",h:"Se hai poco tempo, salva questo riassunto."},
+  en:{n:"Recap & value",i:"Useful recap: everything that matters about {t}",h:"Short on time? Save this summary."}}
+];
+
+var HOOKS = {
+  it:["Fermati un attimo: questo ti riguarda.","Lo sapevi? Quasi nessuno lo dice.","Ho impiegato mesi a capirlo, te lo spiego in 30 secondi.","Se inizi da zero, parti da qui.","Questo piccolo dettaglio cambia tutto.","Non fare come facevo io all’inizio.","La verità, senza giri di parole.","Salva questo contenuto, ti servirà.","Ecco cosa farei se dovessi ricominciare oggi.","Un consiglio semplice, ma che funziona nella pratica."],
+  en:["Stop scrolling for a second: this is for you.","Did you know? Almost nobody says this.","It took me months to learn this; here it is in 30 seconds.","Starting from zero? Start here.","This small detail changes everything.","Do not do what I did at the beginning.","The truth, no beating around the bush.","Save this, you will need it.","Here is what I would do if I started over today.","Simple advice that works in real life."]
+};
+
+var REST = {
+  it:[["Giorno di preparazione","Prepara foto, video o testi per i prossimi contenuti: 20 minuti oggi ti risparmiano fretta domani."],
+      ["Giorno di ascolto","Rispondi ai commenti e ai messaggi, e segna le domande più frequenti: diventeranno nuovi contenuti."],
+      ["Giorno di revisione","Guarda i contenuti recenti: cosa ha funzionato meglio? Annota un’idea da ripetere in forma nuova."],
+      ["Giorno di riposo","Niente pubblicazione oggi. Riposati: la costanza conta più della quantità."]],
+  en:[["Preparation day","Prepare photos, videos or texts for the next posts: 20 minutes today saves rushing tomorrow."],
+      ["Listening day","Reply to comments and messages, and note the most frequent questions: they become new content."],
+      ["Review day","Look at your recent posts: what worked best? Note one idea to repeat in a new form."],
+      ["Rest day","No posting today. Rest: consistency matters more than quantity."]]
+};
+
+var UI = {
+  it:{title:"Calendario Contenuti 30 giorni",
+    sub:"Scegli nicchia, piattaforma e obiettivo: ottieni 30 giorni di idee con hook, formato e call to action, pronti da copiare o scaricare.",
+    niche:"Nicchia",custom:"La tua nicchia",customPh:"Es. cucina vegana per principianti",
+    platform:"Piattaforma",objective:"Obiettivo principale",frequency:"Frequenza di pubblicazione",
+    freqHint:"Nei giorni senza pubblicazione trovi una piccola attività di preparazione o riposo.",
+    start:"Data di inizio",generate:"Genera il calendario",variant:"Altra variante",
+    saveHint:"Preferenze, calendario e segni “fatto” restano salvati in questo browser, su questo dispositivo.",
+    copyAll:"Copia tutto",dlTxt:"Scarica .txt",dlCsv:"Scarica .csv",print:"Stampa",
+    fAll:"Tutti",fTodo:"Da fare",fDone:"Fatti",
+    disclaimer:"Le idee sono un punto di partenza da adattare alla tua voce: nessun calendario può garantire visualizzazioni, follower o guadagni.",
+    day:"Giorno",week:"Settimana",format:"Formato",objectiveL:"Obiettivo",cta:"Call to action",hook:"Hook",
+    copy:"Copia",regen:"Rigenera",done:"Fatto",markDone:"Segna fatto",restChip:"Preparazione",
+    progress:function(d,t){return d+" di "+t+" contenuti fatti ("+(t?Math.round(d/t*100):0)+"%)";},
+    summary:function(posts,rest,niche,platform){return "Calendario per <strong>"+niche+"</strong> su <strong>"+platform+"</strong>: <strong>"+posts+" contenuti</strong> da pubblicare"+(rest?" e "+rest+" giorni di preparazione/riposo":"")+" in 30 giorni.";},
+    empty:"Nessun contenuto in questa vista. Cambia filtro o genera un nuovo calendario.",
+    copied:"Copiato negli appunti",copiedAll:"Calendario copiato",downloaded:"File scaricato",
+    generated:"Calendario generato",variantDone:"Nuova variante pronta",dayRegen:"Giorno rigenerato",
+    needCustom:"Scrivi la tua nicchia, oppure scegline una dall’elenco.",
+    copyFail:"Copia non riuscita: seleziona il testo a mano.",
+    fileBase:"calendario-contenuti-30-giorni",
+    csvHead:["Giorno","Data","Stato","Tipo","Idea","Hook","Formato","Obiettivo","Call to action"],
+    doneWord:"Fatto",todoWord:"Da fare"},
+  en:{title:"30-Day Content Calendar",
+    sub:"Pick a niche, platform and goal: get 30 days of ideas with a hook, format and call to action, ready to copy or download.",
+    niche:"Niche",custom:"Your niche",customPh:"E.g. vegan cooking for beginners",
+    platform:"Platform",objective:"Main goal",frequency:"Posting frequency",
+    freqHint:"On non-posting days you get a small preparation or rest task instead.",
+    start:"Start date",generate:"Generate the calendar",variant:"Another variant",
+    saveHint:"Preferences, calendar and “done” marks stay saved in this browser, on this device.",
+    copyAll:"Copy all",dlTxt:"Download .txt",dlCsv:"Download .csv",print:"Print",
+    fAll:"All",fTodo:"To do",fDone:"Done",
+    disclaimer:"These ideas are a starting point to adapt to your voice: no calendar can guarantee views, followers or earnings.",
+    day:"Day",week:"Week",format:"Format",objectiveL:"Goal",cta:"Call to action",hook:"Hook",
+    copy:"Copy",regen:"Regenerate",done:"Done",markDone:"Mark done",restChip:"Preparation",
+    progress:function(d,t){return d+" of "+t+" posts done ("+(t?Math.round(d/t*100):0)+"%)";},
+    summary:function(posts,rest,niche,platform){return "Calendar for <strong>"+niche+"</strong> on <strong>"+platform+"</strong>: <strong>"+posts+" posts</strong> to publish"+(rest?" and "+rest+" preparation/rest days":"")+" over 30 days.";},
+    empty:"No content in this view. Change the filter or generate a new calendar.",
+    copied:"Copied to clipboard",copiedAll:"Calendar copied",downloaded:"File downloaded",
+    generated:"Calendar generated",variantDone:"New variant ready",dayRegen:"Day regenerated",
+    needCustom:"Type your niche, or pick one from the list.",
+    copyFail:"Copy failed: select the text manually.",
+    fileBase:"content-calendar-30-days",
+    csvHead:["Day","Date","Status","Type","Idea","Hook","Format","Goal","Call to action"],
+    doneWord:"Done",todoWord:"To do"}
+};
+
+/* ---------- Stato ---------- */
+var KEY = "dcl-calendar30-v1";
+var state = {
+  lang:"it", niche:"digital", custom:"", platform:"facebook",
+  objective:"growth", frequency:"daily", start:todayISO(),
+  seed:Math.floor(Math.random()*100000), offsets:{}, done:{}, items:[]
+};
+var filter = "all";
+
+function todayISO(){ var d=new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function pad(n){ return (n<10?"0":"")+n; }
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function byId(list,id){ for(var i=0;i<list.length;i++) if(list[i].id===id) return list[i]; return list[0]; }
+
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){/* salvataggio non disponibile: l’app continua a funzionare */}
+}
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(!raw) return false;
+    var s = JSON.parse(raw);
+    if(!s || !Array.isArray(s.items)) return false;
+    state = Object.assign(state, s);
+    return state.items.length>0;
+  }catch(e){ return false; }
+}
+
+/* ---------- Generazione ---------- */
+function nicheLabel(){
+  if(state.niche==="custom") return state.custom.trim() || UI[state.lang].custom;
+  return byId(NICHES,state.niche)[state.lang];
+}
+function topicsFor(){
+  var n = byId(NICHES,state.niche);
+  if(n.topics) return n.topics.map(function(p){ return state.lang==="it"?p[0]:p[1]; });
+  var c = state.custom.trim();
+  if(state.lang==="it") return [
+    "le basi di "+c+" spiegate a chi inizia",
+    "gli errori più comuni in "+c,
+    "come migliorare in "+c+" con piccoli passi",
+    "gli strumenti utili per "+c,
+    "la mia esperienza con "+c,
+    "domande frequenti su "+c,
+    "un esempio pratico di "+c,
+    "come organizzarsi con "+c+" ogni settimana"];
+  return [
+    "the basics of "+c+" explained for beginners",
+    "the most common mistakes in "+c,
+    "how to improve at "+c+" in small steps",
+    "useful tools for "+c,
+    "my experience with "+c,
+    "frequent questions about "+c,
+    "a practical example of "+c,
+    "how to organise "+c+" week by week"];
+}
+function isPublishDay(date){
+  var dow = date.getDay(); /* 0 dom … 6 sab */
+  if(state.frequency==="daily") return true;
+  if(state.frequency==="five") return dow>=1 && dow<=5;
+  if(state.frequency==="three") return dow===1 || dow===3 || dow===5;
+  return dow===0 || dow===6; /* weekend */
+}
+function buildItem(dayIndex, publishIndex, date){
+  var lang = state.lang;
+  var offset = state.offsets[dayIndex]||0;
+  var rng = mulberry32(state.seed*7919 + dayIndex*104729 + offset*1299709);
+  var iso = date.getFullYear()+"-"+pad(date.getMonth()+1)+"-"+pad(date.getDate());
+  if(!isPublishDay(date)){
+    var r = REST[lang][(dayIndex+offset)%REST[lang].length];
+    return {day:dayIndex+1,date:iso,rest:true,pillar:UI[lang].restChip,idea:r[0],hook:r[1],format:"—",objective:"—",cta:"—"};
+  }
+  var topics = topicsFor();
+  var pillar = PILLARS[(publishIndex + state.seed + offset) % PILLARS.length][lang];
+  var topic = topics[(publishIndex*3 + state.seed + offset*5) % topics.length];
+  var idea = pillar.i.replace("{t}",topic).replace("{n}",nicheLabel());
+  var hook = rng()<0.55 ? pillar.h : HOOKS[lang][Math.floor(rng()*HOOKS[lang].length)];
+  var formats = byId(PLATFORMS,state.platform).formats[lang];
+  var format = formats[Math.floor(rng()*formats.length)];
+  var main = byId(OBJECTIVES,state.objective);
+  var obj = main;
+  if(publishIndex%5===2 || publishIndex%5===4){
+    var others = OBJECTIVES.filter(function(o){return o.id!==state.objective;});
+    obj = others[(publishIndex+state.seed+offset)%others.length];
+  }
+  var ctas = obj.cta[lang];
+  var cta = ctas[Math.floor(rng()*ctas.length)];
+  return {day:dayIndex+1,date:iso,rest:false,pillar:pillar.n,idea:idea,hook:hook,format:format,objective:obj[lang],cta:cta};
+}
+function generate(keepDone){
+  var parts = state.start.split("-");
+  var start = new Date(+parts[0], +parts[1]-1, +parts[2]);
+  if(isNaN(start.getTime())) start = new Date();
+  state.items = [];
+  var publishIndex = 0;
+  for(var i=0;i<30;i++){
+    var d = new Date(start.getFullYear(), start.getMonth(), start.getDate()+i);
+    var pub = isPublishDay(d);
+    state.items.push(buildItem(i, publishIndex, d));
+    if(pub) publishIndex++;
+  }
+  if(!keepDone){ state.done = {}; }
+  save(); render();
+}
+function regenerateDay(dayIndex){
+  state.offsets[dayIndex] = (state.offsets[dayIndex]||0)+1;
+  var publishIndex = 0, target = null;
+  for(var i=0;i<30;i++){
+    var it = state.items[i];
+    if(i===dayIndex){ target = publishIndex; }
+    if(it && !it.rest) publishIndex++;
+  }
+  var parts = state.items[dayIndex].date.split("-");
+  var d = new Date(+parts[0], +parts[1]-1, +parts[2]);
+  state.items[dayIndex] = buildItem(dayIndex, target||0, d);
+  save(); render();
+}
+
+/* ---------- Testi per copia / download ---------- */
+function fmtDate(iso){
+  var p = iso.split("-");
+  var d = new Date(+p[0], +p[1]-1, +p[2]);
+  return d.toLocaleDateString(state.lang==="it"?"it-IT":"en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+}
+function itemText(it){
+  var u = UI[state.lang];
+  var lines = [u.day+" "+it.day+" — "+fmtDate(it.date)+" ["+it.pillar+"]", it.idea, u.hook+": "+it.hook];
+  if(!it.rest){
+    lines.push(u.format+": "+it.format);
+    lines.push(u.objectiveL+": "+it.objective);
+    lines.push(u.cta+": "+it.cta);
+  }
+  lines.push((state.done[it.day]?"[x] ":"[ ] ")+(state.done[it.day]?u.doneWord:u.todoWord));
+  return lines.join("\n");
+}
+function allText(){
+  var u = UI[state.lang];
+  var head = u.title+" — Digital Creator Lab\n"+nicheLabel()+" · "+byId(PLATFORMS,state.platform)[state.lang]+"\n";
+  return head+"\n"+state.items.map(itemText).join("\n\n")+"\n";
+}
+function csvText(){
+  var u = UI[state.lang];
+  function q(s){ return '"'+String(s).replace(/"/g,'""')+'"'; }
+  var rows = [u.csvHead.map(q).join(",")];
+  state.items.forEach(function(it){
+    rows.push([it.day,it.date,state.done[it.day]?u.doneWord:u.todoWord,it.pillar,it.idea,it.hook,it.format,it.objective,it.cta].map(q).join(","));
+  });
+  return "\ufeff"+rows.join("\r\n");
+}
+function download(name, content, type){
+  var blob = new Blob([content],{type:type});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  toast(UI[state.lang].downloaded);
+}
+function copyText(text, okMsg){
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try{ ok = document.execCommand("copy"); }catch(e){}
+    ta.remove();
+    toast(ok?okMsg:UI[state.lang].copyFail);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, fallback);
+  } else fallback();
+}
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+}
+
+/* ---------- Interfaccia ---------- */
+function fillSelect(id, list){
+  var sel = $(id), cur = sel.value;
+  sel.innerHTML = list.map(function(o){ return '<option value="'+o.id+'">'+esc(o[state.lang])+"</option>"; }).join("");
+  if(cur) sel.value = cur;
+}
+function applyLang(){
+  var u = UI[state.lang];
+  document.documentElement.lang = state.lang;
+  document.title = u.title+" — Digital Creator Lab";
+  $("t-title").textContent = u.title;
+  $("t-sub").textContent = u.sub;
+  $("t-niche").textContent = u.niche;
+  $("t-custom").textContent = u.custom;
+  $("custom").placeholder = u.customPh;
+  $("t-platform").textContent = u.platform;
+  $("t-objective").textContent = u.objective;
+  $("t-frequency").textContent = u.frequency;
+  $("t-freq-hint").textContent = u.freqHint;
+  $("t-start").textContent = u.start;
+  $("generate").textContent = u.generate;
+  $("variant").textContent = u.variant;
+  $("t-save-hint").textContent = u.saveHint;
+  $("copy-all").textContent = u.copyAll;
+  $("dl-txt").textContent = u.dlTxt;
+  $("dl-csv").textContent = u.dlCsv;
+  $("print").textContent = u.print;
+  $("f-all").textContent = u.fAll;
+  $("f-todo").textContent = u.fTodo;
+  $("f-done").textContent = u.fDone;
+  $("t-disclaimer").textContent = u.disclaimer;
+  $("lang-it").setAttribute("aria-pressed", state.lang==="it"?"true":"false");
+  $("lang-en").setAttribute("aria-pressed", state.lang==="en"?"true":"false");
+  fillSelect("niche", NICHES); fillSelect("platform", PLATFORMS);
+  fillSelect("objective", OBJECTIVES); fillSelect("frequency", FREQUENCIES);
+  $("niche").value = state.niche; $("platform").value = state.platform;
+  $("objective").value = state.objective; $("frequency").value = state.frequency;
+  $("custom").value = state.custom; $("start").value = state.start;
+  $("custom-wrap").hidden = state.niche!=="custom";
+}
+function render(){
+  var u = UI[state.lang];
+  var posts = state.items.filter(function(i){return !i.rest;});
+  var doneCount = posts.filter(function(i){return state.done[i.day];}).length;
+  $("prog-fill").style.width = (posts.length?Math.round(doneCount/posts.length*100):0)+"%";
+  $("prog-txt").textContent = u.progress(doneCount, posts.length);
+  $("summary").innerHTML = u.summary(posts.length, state.items.length-posts.length, esc(nicheLabel()), esc(byId(PLATFORMS,state.platform)[state.lang]));
+
+  var visible = state.items.filter(function(it){
+    if(filter==="done") return !!state.done[it.day];
+    if(filter==="todo") return !state.done[it.day];
+    return true;
+  });
+  if(!visible.length){ $("calendar").innerHTML = '<p class="empty">'+esc(u.empty)+"</p>"; return; }
+
+  var html = "", lastWeek = -1;
+  visible.forEach(function(it){
+    var week = Math.floor((it.day-1)/7);
+    if(week!==lastWeek){
+      if(lastWeek!==-1) html += "</div>";
+      html += '<h2 class="week">'+esc(u.week)+" "+(week+1)+'</h2><div class="cards">';
+      lastWeek = week;
+    }
+    var done = !!state.done[it.day];
+    html += '<article class="card'+(it.rest?" rest":"")+(done?" done":"")+'">'
+      + '<div class="top"><div><div class="day">'+esc(u.day)+" "+it.day+'</div>'
+      + '<div class="date">'+esc(fmtDate(it.date))+'</div></div>'
+      + '<span class="chip'+(it.rest?" restchip":"")+'">'+esc(it.pillar)+"</span></div>"
+      + '<p class="idea">'+esc(it.idea)+"</p>"
+      + '<p class="hook">“'+esc(it.hook)+'”</p>';
+    if(!it.rest){
+      html += '<dl class="meta">'
+        + "<div><dt>"+esc(u.format)+"</dt><dd>"+esc(it.format)+"</dd></div>"
+        + "<div><dt>"+esc(u.objectiveL)+"</dt><dd>"+esc(it.objective)+"</dd></div>"
+        + "<div><dt>"+esc(u.cta)+"</dt><dd>"+esc(it.cta)+"</dd></div></dl>";
+    }
+    html += '<div class="cardbtns">'
+      + '<button type="button" class="donebtn" data-act="done" data-day="'+it.day+'" aria-pressed="'+done+'">'+(done?"✓ "+esc(u.done):esc(u.markDone))+"</button>"
+      + '<button type="button" data-act="copy" data-day="'+it.day+'">'+esc(u.copy)+"</button>"
+      + '<button type="button" data-act="regen" data-day="'+it.day+'">'+esc(u.regen)+"</button>"
+      + "</div></article>";
+  });
+  html += "</div>";
+  $("calendar").innerHTML = html;
+}
+function readControls(){
+  state.niche = $("niche").value;
+  state.custom = $("custom").value;
+  state.platform = $("platform").value;
+  state.objective = $("objective").value;
+  state.frequency = $("frequency").value;
+  state.start = $("start").value || todayISO();
+}
+function validCustom(){
+  readControls();
+  if(state.niche==="custom" && !state.custom.trim()){
+    toast(UI[state.lang].needCustom);
+    $("custom").focus();
+    return false;
+  }
+  return true;
+}
+
+/* ---------- Eventi ---------- */
+$("niche").addEventListener("change", function(){
+  state.niche = this.value;
+  $("custom-wrap").hidden = state.niche!=="custom";
+  if(state.niche==="custom") $("custom").focus();
+  readControls(); save();
+});
+["custom","platform","objective","frequency","start"].forEach(function(id){
+  $(id).addEventListener("change", function(){ readControls(); save(); });
+});
+$("generate").addEventListener("click", function(){
+  if(!validCustom()) return;
+  state.offsets = {};
+  generate(false);
+  toast(UI[state.lang].generated);
+});
+$("variant").addEventListener("click", function(){
+  if(!validCustom()) return;
+  state.seed = Math.floor(Math.random()*100000);
+  state.offsets = {};
+  generate(true);
+  toast(UI[state.lang].variantDone);
+});
+$("copy-all").addEventListener("click", function(){ copyText(allText(), UI[state.lang].copiedAll); });
+$("dl-txt").addEventListener("click", function(){ download(UI[state.lang].fileBase+".txt", allText(), "text/plain;charset=utf-8"); });
+$("dl-csv").addEventListener("click", function(){ download(UI[state.lang].fileBase+".csv", csvText(), "text/csv;charset=utf-8"); });
+$("print").addEventListener("click", function(){ window.print(); });
+$("filters").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-f]"); if(!b) return;
+  filter = b.getAttribute("data-f");
+  Array.prototype.forEach.call(this.querySelectorAll("button"), function(x){
+    x.setAttribute("aria-pressed", x===b?"true":"false");
+  });
+  render();
+});
+$("calendar").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-act]"); if(!b) return;
+  var day = +b.getAttribute("data-day"), act = b.getAttribute("data-act");
+  if(act==="done"){
+    if(state.done[day]) delete state.done[day]; else state.done[day] = true;
+    save(); render();
+  } else if(act==="copy"){
+    copyText(itemText(state.items[day-1]), UI[state.lang].copied);
+  } else if(act==="regen"){
+    regenerateDay(day-1);
+    toast(UI[state.lang].dayRegen);
+  }
+});
+function setLang(lang){
+  if(state.lang===lang) return;
+  readControls();
+  state.lang = lang;
+  applyLang();
+  if(state.items.length) generate(true); /* stesso calendario, altra lingua */
+  else { save(); render(); }
+}
+$("lang-it").addEventListener("click", function(){ setLang("it"); });
+$("lang-en").addEventListener("click", function(){ setLang("en"); });
+
+/* ---------- Avvio ---------- */
+var restored = load();
+applyLang();
+if(restored) render(); else generate(false);
+</script>
+</body>
+</html>
